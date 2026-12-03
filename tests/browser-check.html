@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NexaFlow AI — browser checks</title>
+<style>
+  body { font: 14px/1.55 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; margin: 0; padding: 18px; background: #ffffff; color: #101828; }
+  #frame { position: absolute; left: -20000px; top: 0; width: 1440px; height: 1000px; border: 0; }
+  pre { margin: 0; white-space: pre-wrap; }
+</style>
+</head>
+<body>
+<iframe id="frame" src="../index.html" title="NexaFlow AI site under test"></iframe>
+<pre id="out">running…</pre>
+<script>
+(function () {
+  'use strict';
+
+  var results = [];
+  function check(name, condition, detail) {
+    results.push((condition ? 'PASS  ' : 'FAIL  ') + name + (detail ? '  [' + detail + ']' : ''));
+  }
+  function render() {
+    var failed = results.filter(function (r) { return r.indexOf('FAIL') === 0; });
+    document.getElementById('out').textContent =
+      results.join('\n') + '\n\n' + (failed.length ? failed.length + ' CHECK(S) FAILED' : 'ALL ' + results.length + ' CHECKS PASSED');
+    document.title = failed.length ? 'FAIL ' + failed.length : 'PASS ' + results.length;
+  }
+
+  var frame = document.getElementById('frame');
+  var win, doc;
+
+  function delay(ms) { return new Promise(function (res) { setTimeout(res, ms); }); }
+
+  function setWidth(width) {
+    frame.style.width = width + 'px';
+    return delay(120).then(function () { return delay(120); }).then(function () {
+      return frame.contentWindow.innerWidth;
+    });
+  }
+
+  function visible(el) {
+    if (!el) return false;
+    var style = win.getComputedStyle(el);
+    return style.display !== 'none' && style.visibility !== 'hidden' && el.getClientRects().length > 0;
+  }
+
+  function fill(id, value) {
+    var input = doc.getElementById(id);
+    input.value = value;
+    input.dispatchEvent(new win.Event('input', { bubbles: true }));
+    return input;
+  }
+
+  function submit() {
+    var form = doc.getElementById('contact-form');
+    form.dispatchEvent(new win.Event('submit', { bubbles: true, cancelable: true }));
+  }
+
+  function errorShown(id) {
+    var error = doc.getElementById(id + '-error');
+    return !!error && !error.hidden && error.textContent.trim().length > 0;
+  }
+
+  function invalid(id) {
+    return doc.getElementById(id).getAttribute('aria-invalid') === 'true';
+  }
+
+  function overflowOffenders() {
+    var limit = doc.documentElement.clientWidth + 2;
+    var offenders = [];
+    Array.prototype.forEach.call(doc.body.querySelectorAll('*'), function (el) {
+      if (el.matches('.hero-glow, .hero-grid-lines, .float-card, .skip-link, .sprite, svg, path, .spark-area')) return;
+      var rect = el.getBoundingClientRect();
+      if (rect.width === 0 || rect.height === 0) return;
+      if (rect.right > limit || rect.left < -2) {
+        offenders.push(el.tagName.toLowerCase() + '.' + (el.className && el.className.baseVal !== undefined ? el.className.baseVal : el.className || ''));
+      }
+    });
+    return offenders.slice(0, 5);
+  }
+
+  function columns(selector) {
+    var el = doc.querySelector(selector);
+    if (!el) return 0;
+    var value = win.getComputedStyle(el).gridTemplateColumns;
+    return value.split(' ').filter(Boolean).length;
+  }
+
+  function run() {
+    win = frame.contentWindow;
+    doc = frame.contentDocument;
+
+    /* ---------- Structure & assets ---------- */
+    check('page has exactly one h1', doc.querySelectorAll('h1').length === 1, doc.querySelectorAll('h1').length + ' found');
+    check('landmarks: header, nav, main, footer',
+      !!(doc.querySelector('header.site-header') && doc.querySelector('nav[aria-label]') && doc.querySelector('main#main') && doc.querySelector('footer.site-footer')));
+    ['features', 'how-it-works', 'pricing', 'customers', 'faq', 'contact'].forEach(function (id) {
+      var section = doc.getElementById(id);
+      check('section #' + id + ' renders', !!section && section.offsetHeight > 200, section ? section.offsetHeight + 'px tall' : 'missing');
+    });
+    check('stylesheet applied (dark surface)', win.getComputedStyle(doc.body).backgroundColor === 'rgb(5, 7, 15)', win.getComputedStyle(doc.body).backgroundColor);
+    check('validation.js loaded', !!(win.NexaFlowValidation && typeof win.NexaFlowValidation.validateAll === 'function'));
+    check('logo and favicon resolve',
+      Array.prototype.every.call(doc.querySelectorAll('header img, link[rel="icon"]'), function (node) {
+        return node.tagName === 'LINK' ? !!node.getAttribute('href') : node.complete !== false;
+      }));
+
+    /* ---------- Links ---------- */
+    var anchors = Array.prototype.slice.call(doc.querySelectorAll('a[href]'));
+    var broken = anchors.filter(function (a) {
+      var href = a.getAttribute('href');
+      if (href.charAt(0) !== '#') return false;
+      return href === '#' || !doc.querySelector(href);
+    });
+    check('every in-page link resolves to a real section', broken.length === 0,
+      broken.map(function (a) { return a.textContent.trim() + '→' + a.getAttribute('href'); }).join(', ') || anchors.length + ' links checked');
+
+    var navLinks = Array.prototype.slice.call(doc.querySelectorAll('.site-nav-link'));
+    check('nav has 6 section links', navLinks.length === 6, navLinks.length + ' links');
+    var heroCtas = Array.prototype.slice.call(doc.querySelectorAll('.hero-actions a[href^="#"]'));
+    check('both hero CTAs target real sections',
+      heroCtas.length === 2 && heroCtas.every(function (a) { return !!doc.querySelector(a.getAttribute('href')); }),
+      heroCtas.map(function (a) { return a.getAttribute('href'); }).join(' '));
+    check('each pricing plan has a CTA with a prefill intent',
+      doc.querySelectorAll('.pricing-grid [data-plan]').length >= 3, doc.querySelectorAll('.pricing-grid [data-plan]').length + ' found');
+    check('header "Book a demo" CTA targets #contact', !!doc.querySelector('.header-actions a[href="#contact"]'));
+
+    /* ---------- FAQ accordion ---------- */
+    var triggers = Array.prototype.slice.call(doc.querySelectorAll('.faq-trigger'));
+    check('six FAQ questions', triggers.length === 6, triggers.length + ' found');
+    check('each FAQ trigger has aria-expanded and a resolvable panel',
+      triggers.every(function (t) {
+        return t.hasAttribute('aria-expanded') && !!doc.getElementById(t.getAttribute('aria-controls'));
+      }));
+    check('FAQ answers start closed', triggers.every(function (t) {
+      return t.getAttribute('aria-expanded') === 'false' && !visible(doc.getElementById(t.getAttribute('aria-controls')));
+    }));
+
+    triggers[0].click();
+    check('clicking a FAQ opens its answer',
+      triggers[0].getAttribute('aria-expanded') === 'true' && visible(doc.getElementById(triggers[0].getAttribute('aria-controls'))));
+    triggers[1].click();
+    check('opening a second answer closes the first',
+      triggers[0].getAttribute('aria-expanded') === 'false' && triggers[1].getAttribute('aria-expanded') === 'true');
+    triggers[1].click();
+    check('clicking again closes the answer', triggers[1].getAttribute('aria-expanded') === 'false');
+    triggers[0].focus();
+    triggers[0].dispatchEvent(new win.KeyboardEvent('keydown', { key: 'ArrowDown', bubbles: true }));
+    check('ArrowDown moves focus to the next FAQ question', doc.activeElement === triggers[1]);
+    triggers[0].click();
+
+    /* ---------- Pricing toggle ---------- */
+    var amount = doc.querySelector('.plan-amount');
+    var monthlyText = amount.textContent.trim();
+    var annualBtn = doc.querySelector('[data-billing="annual"]');
+    var monthlyBtn = doc.querySelector('[data-billing="monthly"]');
+    check('monthly is the default billing period',
+      monthlyBtn.getAttribute('aria-pressed') === 'true' && annualBtn.getAttribute('aria-pressed') === 'false');
+    annualBtn.click();
+    var annualText = amount.textContent.trim();
+    check('annual toggle actually changes the price', annualText !== monthlyText && annualText === amount.getAttribute('data-annual'),
+      monthlyText + ' → ' + annualText);
+    check('annual note explains the yearly charge', /annual/i.test(doc.getElementById('billing-note').textContent),
+      doc.getElementById('billing-note').textContent.trim());
+    monthlyBtn.click();
+    check('switching back restores monthly pricing', amount.textContent.trim() === monthlyText);
+
+    /* ---------- Contact form: empty submit ---------- */
+    var form = doc.getElementById('contact-form');
+    var success = doc.getElementById('form-success');
+    form.reset();
+    submit();
+    check('empty submit keeps the form on screen', visible(form) && !visible(success));
+    check('empty submit flags all four fields',
+      ['name', 'email', 'subject', 'message'].every(function (id) { return invalid(id) && errorShown(id); }),
+      ['name', 'email', 'subject', 'message'].filter(function (id) { return errorShown(id); }).join(', '));
+    check('empty submit announces an error summary', !doc.getElementById('form-status').hidden && /fix/i.test(doc.getElementById('form-status').textContent));
+    check('focus lands on the first invalid field', doc.activeElement === doc.getElementById('name'));
+
+    /* ---------- Bad email + short message ---------- */
+    fill('name', 'Priya Raghunathan');
+    fill('email', 'priya@northwind');
+    fill('subject', 'Invoice matching pilot');
+    fill('message', 'Too short');
+    submit();
+    check('invalid email is rejected with a helpful message',
+      invalid('email') && /valid email/i.test(doc.getElementById('email-error').textContent));
+    check('short message is rejected', invalid('message') && /at least 20 characters/i.test(doc.getElementById('message-error').textContent));
+    check('valid name and subject show no error', !invalid('name') && !invalid('subject'));
+
+    fill('email', 'priya.raghunathan@northwind.com');
+    check('error clears as soon as the field is fixed', !invalid('email') && doc.getElementById('email-error').hidden);
+    fill('message', 'We want to automate invoice matching across two ERPs before the end of the quarter.');
+    check('counter tracks message length', doc.getElementById('message-count').textContent === String(doc.getElementById('message').value.length),
+      doc.getElementById('message-count').textContent);
+
+    /* ---------- Valid submit ---------- */
+    submit();
+    check('valid submit shows the confirmation', visible(success) && !visible(form));
+    check('confirmation is personalised and focused',
+      /Priya/.test(doc.getElementById('success-title').textContent) && doc.activeElement === success,
+      doc.getElementById('success-title').textContent.trim());
+    check('confirmation explains there is no backend', /live deployment/i.test(doc.getElementById('success-text').textContent));
+    doc.getElementById('form-reset').click();
+    check('"send another" restores an empty form',
+      visible(form) && !visible(success) && doc.getElementById('name').value === '' &&
+      ['name', 'email', 'subject', 'message'].every(function (id) { return !invalid(id); }));
+
+    /* ---------- Responsive ---------- */
+    setWidth(1440).then(function (width) {
+      check('1440px: no horizontal overflow', doc.documentElement.scrollWidth <= width + 2, doc.documentElement.scrollWidth + 'px wide');
+      check('1440px: desktop nav visible, burger hidden',
+        visible(doc.querySelector('.site-nav')) && win.getComputedStyle(doc.getElementById('nav-toggle')).display === 'none');
+      check('1440px: 3 feature cards and 3 pricing plans per row', columns('.card-grid') === 3 && columns('.pricing-grid') === 3,
+        columns('.card-grid') + '/' + columns('.pricing-grid'));
+      check('1440px: hero is two columns', columns('.hero-inner') === 2, columns('.hero-inner') + ' columns');
+      return setWidth(768);
+    }).then(function (width) {
+      var offenders = overflowOffenders();
+      check('768px tablet: no horizontal overflow', offenders.length === 0, offenders.join(' ') || doc.documentElement.scrollWidth + 'px');
+      check('768px tablet: burger replaces the inline nav',
+        win.getComputedStyle(doc.getElementById('nav-toggle')).display === 'flex' &&
+        win.getComputedStyle(doc.getElementById('primary-nav')).visibility === 'hidden');
+      check('768px tablet: cards reflow to two columns', columns('.card-grid') === 2 && columns('.testimonial-grid') === 2,
+        columns('.card-grid') + '/' + columns('.testimonial-grid'));
+      check('768px tablet: pricing stacks to one column', columns('.pricing-grid') === 1);
+      return setWidth(390);
+    }).then(function (width) {
+      var offenders = overflowOffenders();
+      check('390px mobile: no horizontal overflow', offenders.length === 0, offenders.join(' ') || doc.documentElement.scrollWidth + 'px');
+      check('390px mobile: single-column cards', columns('.card-grid') === 1 && columns('.testimonial-grid') === 1 && columns('.pricing-grid') === 1,
+        columns('.card-grid') + '/' + columns('.testimonial-grid') + '/' + columns('.pricing-grid'));
+
+      var toggle = doc.getElementById('nav-toggle');
+      if (toggle.getAttribute('aria-expanded') === 'true') toggle.click();
+      toggle.click();
+      var header = doc.querySelector('.site-header');
+      check('390px mobile: burger opens the menu',
+        header.classList.contains('is-open') && toggle.getAttribute('aria-expanded') === 'true' && visible(doc.getElementById('primary-nav')),
+        'class=' + header.className + ' expanded=' + toggle.getAttribute('aria-expanded'));
+      doc.dispatchEvent(new win.KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+      check('390px mobile: Escape closes the menu', toggle.getAttribute('aria-expanded') === 'false');
+
+      var wide = Array.prototype.filter.call(doc.querySelectorAll('#contact-form .field-input'), function (el) {
+        return el.getBoundingClientRect().right > width + 1;
+      });
+      check('390px mobile: form fields fit the viewport', wide.length === 0);
+
+      // Validation must stay readable on a phone.
+      form.reset();
+      submit();
+      var errors = Array.prototype.filter.call(doc.querySelectorAll('.field-error'), function (el) { return !el.hidden; });
+      check('390px mobile: all four errors visible and inside the viewport',
+        errors.length === 4 && errors.every(function (el) { return el.getBoundingClientRect().right <= width + 1; }),
+        errors.length + ' errors');
+      check('390px mobile: invalid field styling applies', doc.querySelector('.field[data-field="name"]').classList.contains('is-invalid'));
+
+      doc.getElementById('form-reset').click();
+      render();
+      window.__checksDone = true;
+    }).catch(function (error) {
+      check('responsive checks ran without exceptions', false, error.message);
+      render();
+      window.__checksDone = true;
+    });
+  }
+
+  frame.addEventListener('load', function () {
+    setTimeout(function () {
+      try {
+        run();
+      } catch (error) {
+        check('checks ran without exceptions', false, error.message);
+        render();
+        window.__checksDone = true;
+      }
+    }, 250);
+  });
+  // Failsafe: report even if the iframe never loads.
+  setTimeout(function () {
+    if (!window.__checksDone && !results.length) {
+      check('site loaded in the harness', false, 'iframe did not load');
+      render();
+      window.__checksDone = true;
+    }
+  }, 12000);
+})();
+</script>
+</body>
+</html>
