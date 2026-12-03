@@ -1,0 +1,42 @@
+# Netlify configuration for the NexaFlow AI site.
+#
+# The site is plain static HTML/CSS/JS with no dependencies and no build step,
+# so Netlify publishes the repository root as-is.
+
+[build]
+  publish = "."
+  # No "command" on purpose: there is nothing to build or install.
+
+# ---------------------------------------------------------------------------
+# Routing: serve index.html for any path that isn't a real file (SPA-style
+# catch-all), so deep links and future client-side routes never 404.
+# ---------------------------------------------------------------------------
+[[redirects]]
+  from = "/*"
+  to = "/index.html"
+  status = 200
+
+# ---------------------------------------------------------------------------
+# Security headers, applied to every response.
+# The site has one tiny inline script in <head> (the `js` class toggle), hence
+# the 'unsafe-inline' allowance for scripts only in addition to 'self'.
+# ---------------------------------------------------------------------------
+[[headers]]
+  for = "/*"
+  [headers.values]
+    Content-Security-Policy = "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'"
+    X-Frame-Options = "DENY"
+    X-Content-Type-Options = "nosniff"
+    Referrer-Policy = "strict-origin-when-cross-origin"
+    Permissions-Policy = "geolocation=(), microphone=(), camera=(), payment=()"
+    X-XSS-Protection = "1; mode=block"
+
+# ---------------------------------------------------------------------------
+# Assets never change once published (versioned by filename), so cache them
+# for a year. HTML and CSS/JS keep Netlify's default revalidating cache so
+# edits show up immediately.
+# ---------------------------------------------------------------------------
+[[headers]]
+  for = "/assets/*"
+  [headers.values]
+    Cache-Control = "public, max-age=31536000, immutable"
