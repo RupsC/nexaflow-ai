@@ -1,0 +1,747 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NexaFlow AI — AI agents that finish the work</title>
+<meta name="description" content="NexaFlow AI is the agentic workflow platform for operations teams: describe a process in plain English, route every step to the right model, and run it in production with approvals, guardrails and full run traces.">
+<meta name="theme-color" content="#05070F">
+<meta property="og:title" content="NexaFlow AI — AI agents that finish the work">
+<meta property="og:description" content="The agentic workflow platform for operations teams. Plain-English briefs, 240+ connectors, human approval gates and end-to-end run observability.">
+<meta property="og:type" content="website">
+<link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+<link rel="stylesheet" href="styles.css">
+<script>document.documentElement.classList.add('js');</script>
+<script src="validation.js" defer></script>
+<script src="app.js" defer></script>
+  <script src="scroll-fix.js" defer></script>
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+
+<!-- Icon sprite: inline SVG so the whole site stays image-light -->
+<svg class="sprite" aria-hidden="true" focusable="false" width="0" height="0">
+  <defs>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12.5 4.4 4.4L19 7.2" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M4.5 12h13m-5.2-6.2L18.5 12l-6.2 6.2" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-play" viewBox="0 0 24 24"><path d="M9 6.8v10.4L18 12z" fill="currentColor"/></symbol>
+    <symbol id="i-sparkle" viewBox="0 0 24 24"><path d="M12 3.6l1.9 5.2 5.2 1.9-5.2 1.9-1.9 5.2-1.9-5.2L4.9 10.7l5.2-1.9z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M18.6 16.2l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></symbol>
+    <symbol id="i-route" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="6" cy="6" r="2.6"/><circle cx="6" cy="18" r="2.6"/><circle cx="18" cy="12" r="2.6"/><path d="M8.6 6h2.1a3 3 0 0 1 3 3v.6M8.6 18h2.1a3 3 0 0 0 3-3v-.6" stroke-linecap="round"/></g></symbol>
+    <symbol id="i-shield" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.4l7 2.5v5.6c0 4.2-2.9 7.3-7 9-4.1-1.7-7-4.8-7-9V5.9z"/><path d="m8.9 11.9 2.2 2.2 4.1-4.4"/></g></symbol>
+    <symbol id="i-plug" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3.2v4.6M15 3.2v4.6"/><path d="M6.4 7.8h11.2v3.6a5.6 5.6 0 0 1-11.2 0z"/><path d="M12 17v3.8"/></g></symbol>
+    <symbol id="i-chart" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M4 19.2h16"/><path d="M7.5 16V9.4M12 16V5.2M16.5 16v-4.4"/></g></symbol>
+    <symbol id="i-lock" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><rect x="4.8" y="10.4" width="14.4" height="9.6" rx="2.6"/><path d="M8.4 10.4V8a3.6 3.6 0 0 1 7.2 0v2.4"/></g></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5.2v13.6M5.2 12h13.6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+    <symbol id="i-alert" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7.4v5.2"/><path d="M12 16.4h.01"/></g></symbol>
+    <symbol id="i-mail" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3.4" y="5.4" width="17.2" height="13.2" rx="2.6"/><path d="m4.6 7.6 7.4 5.4 7.4-5.4"/></g></symbol>
+    <symbol id="i-bolt" viewBox="0 0 24 24"><path d="M13.2 2.8 5.8 13.6h4.9L10 21.2l7.4-10.8h-4.9z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></symbol>
+    <symbol id="i-star" viewBox="0 0 24 24"><path d="m12 4 2.4 5.1 5.6.7-4.1 3.9 1.1 5.5-5-2.8-5 2.8 1.1-5.5L4 9.8l5.6-.7z" fill="currentColor"/></symbol>
+  </defs>
+</svg>
+
+<header class="site-header" id="top">
+  <div class="header-inner">
+    <a class="brand" href="#top" aria-label="NexaFlow AI — home">
+      <img class="brand-mark" src="assets/logo.svg" alt="" width="36" height="36">
+      <span class="brand-name">NexaFlow<span class="brand-accent">AI</span></span>
+    </a>
+
+    <nav class="site-nav" id="primary-nav" aria-label="Primary">
+      <ul class="site-nav-list">
+        <li><a class="site-nav-link" href="#features">Features</a></li>
+        <li><a class="site-nav-link" href="#how-it-works">How it works</a></li>
+        <li><a class="site-nav-link" href="#pricing">Pricing</a></li>
+        <li><a class="site-nav-link" href="#customers">Customers</a></li>
+        <li><a class="site-nav-link" href="#faq">FAQ</a></li>
+        <li><a class="site-nav-link" href="#contact">Contact</a></li>
+      </ul>
+    </nav>
+
+    <div class="header-actions">
+      <a class="btn btn-ghost btn-sm header-demo" href="#contact" data-plan="A 20-minute walkthrough">Book a demo</a>
+      <a class="btn btn-primary btn-sm" href="#contact" data-plan="Starting a free trial">Start free trial</a>
+      <button class="nav-toggle" id="nav-toggle" type="button" aria-expanded="false" aria-controls="primary-nav" aria-label="Open navigation menu">
+        <span class="nav-toggle-bar" aria-hidden="true"></span>
+        <span class="nav-toggle-bar" aria-hidden="true"></span>
+        <span class="nav-toggle-bar" aria-hidden="true"></span>
+      </button>
+    </div>
+  </div>
+</header>
+
+<main id="main">
+
+  <!-- Hero -->
+  <section class="hero" aria-labelledby="hero-title">
+    <div class="hero-glow" aria-hidden="true"></div>
+    <div class="hero-grid-lines" aria-hidden="true"></div>
+    <div class="container hero-inner">
+      <div class="hero-copy">
+        <p class="eyebrow">
+          <span class="eyebrow-dot" aria-hidden="true"></span>
+          Agent Studio 2.0 is live — build agents in plain English
+        </p>
+        <h1 class="hero-title" id="hero-title">AI agents that <span class="text-gradient">finish the work</span>, not just start it.</h1>
+        <p class="hero-lead">
+          NexaFlow is the agentic workflow platform for operations teams. Describe a process once —
+          invoice reconciliation, claims triage, customer onboarding — and NexaFlow runs it end to end
+          inside the systems you already use, with a human in the loop wherever it counts.
+        </p>
+        <div class="hero-actions">
+          <a class="btn btn-primary btn-lg" href="#contact" data-plan="Starting a free trial">
+            Start your 14-day trial
+            <svg focusable="false" class="icon" aria-hidden="true"><use href="#i-arrow"></use></svg>
+          </a>
+          <a class="btn btn-ghost btn-lg" href="#how-it-works">
+            <svg focusable="false" class="icon" aria-hidden="true"><use href="#i-play"></use></svg>
+            See how it works
+          </a>
+        </div>
+        <ul class="hero-proof">
+          <li><svg focusable="false" class="icon icon-check" aria-hidden="true"><use href="#i-check"></use></svg>No credit card</li>
+          <li><svg focusable="false" class="icon icon-check" aria-hidden="true"><use href="#i-check"></use></svg>240+ connectors</li>
+          <li><svg focusable="false" class="icon icon-check" aria-hidden="true"><use href="#i-check"></use></svg>SOC 2 Type II</li>
+        </ul>
+      </div>
+
+      <div class="hero-visual">
+        <div class="console" role="img" aria-label="An example NexaFlow agent run: reading 214 invoices from NetSuite, matching them to purchase orders, flagging three mismatches for approval, then posting approved entries to the ledger.">
+          <div class="console-inner">
+          <div class="console-head">
+            <span class="console-dots" aria-hidden="true"><i></i><i></i><i></i></span>
+            <span class="console-title">invoice-reconciliation · run #4821</span>
+            <span class="chip chip-live"><span class="chip-dot" aria-hidden="true"></span>Running</span>
+          </div>
+          <ol class="console-steps">
+            <li class="console-step is-done">
+              <span class="step-marker" aria-hidden="true"><svg focusable="false" aria-hidden="true" class="icon"><use href="#i-check"></use></svg></span>
+              <span class="step-text">Pull 214 invoices from NetSuite</span>
+              <span class="step-time">0.8s</span>
+            </li>
+            <li class="console-step is-done">
+              <span class="step-marker" aria-hidden="true"><svg focusable="false" aria-hidden="true" class="icon"><use href="#i-check"></use></svg></span>
+              <span class="step-text">Match each invoice to its purchase order</span>
+              <span class="step-time">1.9s</span>
+            </li>
+            <li class="console-step is-waiting">
+              <span class="step-marker" aria-hidden="true"><svg focusable="false" aria-hidden="true" class="icon"><use href="#i-shield"></use></svg></span>
+              <span class="step-text">Flag 3 mismatches for a human approval</span>
+              <span class="chip chip-wait">Waiting</span>
+            </li>
+            <li class="console-step is-queued">
+              <span class="step-marker" aria-hidden="true"><span class="step-dot"></span></span>
+              <span class="step-text">Post approved entries to the ledger</span>
+              <span class="step-time">Queued</span>
+            </li>
+          </ol>
+          <div class="console-foot">
+            <svg class="sparkline" viewBox="0 0 220 56" aria-hidden="true" focusable="false">
+              <defs>
+                <linearGradient id="spark-stroke" x1="0" y1="0" x2="1" y2="0">
+                  <stop offset="0" stop-color="#A78BFA"/><stop offset="1" stop-color="#22D3EE"/>
+                </linearGradient>
+                <linearGradient id="spark-fill" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0" stop-color="#6366F1" stop-opacity=".42"/><stop offset="1" stop-color="#6366F1" stop-opacity="0"/>
+                </linearGradient>
+              </defs>
+              <path class="spark-area" d="M0 44 L0 38 C18 38 22 29 38 30 C54 31 58 21 76 23 C94 25 100 14 120 17 C138 20 146 10 164 12 C182 14 198 6 220 5 L220 56 L0 56 Z" fill="url(#spark-fill)"/>
+              <path class="spark-line" d="M0 38 C18 38 22 29 38 30 C54 31 58 21 76 23 C94 25 100 14 120 17 C138 20 146 10 164 12 C182 14 198 6 220 5" fill="none" stroke="url(#spark-stroke)" stroke-width="2.4" stroke-linecap="round"/>
+            </svg>
+            <div class="console-metrics">
+              <span><strong>$0.04</strong> per run</span>
+              <span><strong>214</strong> documents</span>
+            </div>
+          </div>
+          </div>
+        </div>
+
+        <div class="float-card float-card-a" aria-hidden="true">
+          <span class="float-label">Cycle time</span>
+          <strong class="float-value">−38%</strong>
+          <span class="float-note">avg. first 90 days</span>
+        </div>
+        <div class="float-card float-card-b" aria-hidden="true">
+          <span class="float-label">Approval accuracy</span>
+          <strong class="float-value">99.6%</strong>
+          <span class="float-note">human-reviewed runs</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Social proof -->
+    <div class="container logo-strip">
+      <p class="logo-strip-label">Trusted by operations teams at</p>
+      <ul class="logo-list">
+        <li class="logo-item">Northwind</li>
+        <li class="logo-item">Lumen Health</li>
+        <li class="logo-item">Tidewater</li>
+        <li class="logo-item">Halcyon Retail</li>
+        <li class="logo-item">Bluepeak</li>
+        <li class="logo-item">Orbis Freight</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- Features -->
+  <section class="section" id="features" aria-labelledby="features-title">
+    <div class="container">
+      <div class="section-head reveal">
+        <p class="eyebrow">The platform</p>
+        <h2 class="section-title" id="features-title">One platform, from first brief to production run.</h2>
+        <p class="section-lead">
+          Most teams can get a demo agent working in an afternoon. The hard part is the ninety days after:
+          accuracy, cost, approvals, audits. NexaFlow is built for that part.
+        </p>
+      </div>
+
+      <ul class="card-grid">
+        <li class="card feature-card reveal">
+          <span class="feature-icon"><svg focusable="false" class="icon" aria-hidden="true"><use href="#i-sparkle"></use></svg></span>
+          <h3 class="card-title">Agent Studio</h3>
+          <p class="card-text">
+            Write the brief, not the code. Describe the outcome you want in plain English and Agent Studio
+            drafts the steps, tools and guardrails — then hands you a visual editor to tighten them.
+          </p>
+        </li>
+        <li class="card feature-card reveal">
+          <span class="feature-icon"><svg focusable="false" class="icon" aria-hidden="true"><use href="#i-route"></use></svg></span>
+          <h3 class="card-title">Model Router</h3>
+          <p class="card-text">
+            Every step runs on the best model for it. Route work to frontier models, open-weight models or
+            your own fine-tunes by cost, latency and accuracy — and switch automatically when a better one ships.
+          </p>
+        </li>
+        <li class="card feature-card reveal">
+          <span class="feature-icon"><svg focusable="false" class="icon" aria-hidden="true"><use href="#i-shield"></use></svg></span>
+          <h3 class="card-title">Guardrails &amp; evals</h3>
+          <p class="card-text">
+            Ship with proof, not hope. Policy checks, PII redaction and human approval gates run before an
+            agent can act. Regression evals catch drift before your customers do.
+          </p>
+        </li>
+        <li class="card feature-card reveal">
+          <span class="feature-icon"><svg focusable="false" class="icon" aria-hidden="true"><use href="#i-plug"></use></svg></span>
+          <h3 class="card-title">240+ connectors</h3>
+          <p class="card-text">
+            Already plugged into your stack. Salesforce, SAP, NetSuite, Workday, Snowflake, Slack and Zendesk,
+            plus REST, SQL and SFTP for the rest — all with scoped, auditable permissions.
+          </p>
+        </li>
+        <li class="card feature-card reveal">
+          <span class="feature-icon"><svg focusable="false" class="icon" aria-hidden="true"><use href="#i-chart"></use></svg></span>
+          <h3 class="card-title">Run observability</h3>
+          <p class="card-text">
+            See every step, every cost, every outcome. Full traces with inputs and outputs, one-click replay of
+            failed runs, and cost tracked per completed outcome rather than per token.
+          </p>
+        </li>
+        <li class="card feature-card reveal">
+          <span class="feature-icon"><svg focusable="false" class="icon" aria-hidden="true"><use href="#i-lock"></use></svg></span>
+          <h3 class="card-title">Enterprise controls</h3>
+          <p class="card-text">
+            Built to survive the security review. SOC 2 Type II and ISO 27001, SAML SSO and SCIM, role-based
+            access, audit exports, regional data residency and a private VPC option.
+          </p>
+        </li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- How it works -->
+  <section class="section section-alt" id="how-it-works" aria-labelledby="how-title">
+    <div class="container">
+      <div class="section-head reveal">
+        <p class="eyebrow">How it works</p>
+        <h2 class="section-title" id="how-title">Three steps to a workflow you can trust.</h2>
+        <p class="section-lead">
+          No migration project, no six-month integration phase. Teams typically have their first workflow
+          in production within eleven days.
+        </p>
+      </div>
+
+      <ol class="steps">
+        <li class="step reveal">
+          <span class="step-number">01</span>
+          <h3 class="card-title">Describe the workflow</h3>
+          <p class="card-text">
+            Start from a brief or one of 60+ templates — month-end close, refund triage, supplier onboarding.
+            NexaFlow drafts the agent graph and the questions it needs answered.
+          </p>
+        </li>
+        <li class="step reveal">
+          <span class="step-number">02</span>
+          <h3 class="card-title">Connect your systems</h3>
+          <p class="card-text">
+            Authorise each tool once with scoped credentials. Run the whole thing in a sandbox against real
+            data before a single record in production changes.
+          </p>
+        </li>
+        <li class="step reveal">
+          <span class="step-number">03</span>
+          <h3 class="card-title">Ship with approvals</h3>
+          <p class="card-text">
+            Set the steps that need a human, roll out to one team, then widen it as the traces and the
+            cost-per-outcome numbers prove themselves.
+          </p>
+        </li>
+      </ol>
+
+      <dl class="metrics reveal">
+        <div class="metric">
+          <dt class="metric-label">Agent runs a month</dt>
+          <dd class="metric-value">4.1M</dd>
+        </div>
+        <div class="metric">
+          <dt class="metric-label">Less cycle time on average</dt>
+          <dd class="metric-value">38%</dd>
+        </div>
+        <div class="metric">
+          <dt class="metric-label">Platform uptime, last 12 months</dt>
+          <dd class="metric-value">99.98%</dd>
+        </div>
+        <div class="metric">
+          <dt class="metric-label">Median time to first live workflow</dt>
+          <dd class="metric-value">11 days</dd>
+        </div>
+      </dl>
+    </div>
+  </section>
+
+  <!-- Pricing -->
+  <section class="section" id="pricing" aria-labelledby="pricing-title">
+    <div class="container">
+      <div class="section-head reveal">
+        <p class="eyebrow">Pricing</p>
+        <h2 class="section-title" id="pricing-title">Priced per workflow, not per seat of hope.</h2>
+        <p class="section-lead">
+          Start free for 14 days on any plan. Plans are metered by completed runs, so the bill follows the
+          work that actually got done.
+        </p>
+      </div>
+
+      <div class="billing-toggle-wrap reveal">
+        <div class="billing-toggle" role="group" aria-label="Billing period">
+          <button class="billing-btn is-active" type="button" id="billing-monthly" data-billing="monthly" aria-pressed="true">Monthly</button>
+          <button class="billing-btn" type="button" id="billing-annual" data-billing="annual" aria-pressed="false">
+            Annual <span class="billing-save">save 20%</span>
+          </button>
+        </div>
+        <p class="billing-note" id="billing-note" aria-live="polite">Billed monthly. Switch to annual and save 20%.</p>
+      </div>
+
+      <ul class="pricing-grid">
+        <li class="card plan reveal">
+          <div class="plan-head">
+            <h3 class="plan-name">Starter</h3>
+            <p class="plan-for">For a first workflow, run by one team.</p>
+          </div>
+          <p class="plan-price">
+            <span class="plan-currency">$</span><span class="plan-amount" data-monthly="39" data-annual="31">39</span><span class="plan-period">/month</span>
+          </p>
+          <p class="plan-meta" data-monthly="Billed monthly, cancel any time" data-annual="Billed yearly at $372 — you save $96">Billed monthly, cancel any time</p>
+          <a class="btn btn-ghost btn-block" href="#contact" data-plan="Starter plan — 3 active agents">Start free trial</a>
+          <ul class="plan-features">
+            <li>3 active agents</li>
+            <li>5,000 runs a month</li>
+            <li>40 connectors, including Slack, Gmail and HubSpot</li>
+            <li>2 seats included, $25 per extra seat</li>
+            <li>Email support, one business day</li>
+          </ul>
+        </li>
+
+        <li class="card plan plan-popular reveal">
+          <p class="plan-badge">Most popular</p>
+          <div class="plan-head">
+            <h3 class="plan-name">Growth</h3>
+            <p class="plan-for">For teams putting several processes into production.</p>
+          </div>
+          <p class="plan-price">
+            <span class="plan-currency">$</span><span class="plan-amount" data-monthly="149" data-annual="119">149</span><span class="plan-period">/month</span>
+          </p>
+          <p class="plan-meta" data-monthly="Billed monthly, cancel any time" data-annual="Billed yearly at $1,428 — you save $360">Billed monthly, cancel any time</p>
+          <a class="btn btn-primary btn-block" href="#contact" data-plan="Growth plan — 25 active agents">Start free trial</a>
+          <ul class="plan-features">
+            <li>25 active agents</li>
+            <li>50,000 runs a month</li>
+            <li>All 240+ connectors, plus REST, SQL and SFTP</li>
+            <li>Guardrail policies and approval gates</li>
+            <li>Regression evals and 90-day run traces</li>
+            <li>SSO and audit log, 10 seats included</li>
+            <li>Priority support, four-hour response</li>
+          </ul>
+        </li>
+
+        <li class="card plan reveal">
+          <div class="plan-head">
+            <h3 class="plan-name">Scale</h3>
+            <p class="plan-for">For operations running at enterprise volume.</p>
+          </div>
+          <p class="plan-price">
+            <span class="plan-currency">$</span><span class="plan-amount" data-monthly="549" data-annual="439">549</span><span class="plan-period">/month</span>
+          </p>
+          <p class="plan-meta" data-monthly="Billed monthly, cancel any time" data-annual="Billed yearly at $5,268 — you save $1,320">Billed monthly, cancel any time</p>
+          <a class="btn btn-ghost btn-block" href="#contact" data-plan="Scale plan — enterprise volume">Talk to sales</a>
+          <ul class="plan-features">
+            <li>Unlimited agents under fair use</li>
+            <li>500,000 runs a month</li>
+            <li>Private VPC or regional hosting, data residency</li>
+            <li>Custom eval suites and model fine-tunes</li>
+            <li>SAML SSO, SCIM and audit log export</li>
+            <li>99.99% uptime SLA, named support in one hour</li>
+            <li>Dedicated solutions engineer</li>
+          </ul>
+        </li>
+      </ul>
+
+      <p class="pricing-foot reveal">
+        All prices in US dollars. Annual plans are billed once a year and save 20%. A run is one completed
+        workflow step; unused runs roll over for 30 days. Volume pricing starts at 250,000 runs a month.
+      </p>
+    </div>
+  </section>
+
+  <!-- Customers -->
+  <section class="section section-alt" id="customers" aria-labelledby="customers-title">
+    <div class="container">
+      <div class="section-head reveal">
+        <p class="eyebrow">Customers</p>
+        <h2 class="section-title" id="customers-title">Teams that stopped hand-running the work.</h2>
+        <p class="section-lead">
+          Operations, finance and support teams run NexaFlow in production today. Here is what changed for
+          three of them.
+        </p>
+      </div>
+
+      <ul class="testimonial-grid">
+        <li class="card testimonial reveal">
+          <span class="quote-mark" aria-hidden="true">&ldquo;</span>
+          <blockquote class="testimonial-quote">
+            <p>
+              We moved invoice matching from three people and a spreadsheet to one agent that closes the month
+              a week earlier. The approval step is why finance actually trusted it on day one.
+            </p>
+          </blockquote>
+          <div class="testimonial-person">
+            <span class="avatar avatar-a" aria-hidden="true">PR</span>
+            <div>
+              <p class="person-name">Priya Raghunathan</p>
+              <p class="person-role">VP Operations, Northwind Logistics</p>
+            </div>
+          </div>
+          <p class="testimonial-stat">82% less handling time</p>
+        </li>
+
+        <li class="card testimonial reveal">
+          <span class="quote-mark" aria-hidden="true">&ldquo;</span>
+          <blockquote class="testimonial-quote">
+            <p>
+              The model router is the quiet win. We cut inference spend by 46% in a quarter and our support
+              agent got faster, not worse. I stopped arguing about which model to use.
+            </p>
+          </blockquote>
+          <div class="testimonial-person">
+            <span class="avatar avatar-b" aria-hidden="true">MF</span>
+            <div>
+              <p class="person-name">Marcus Feld</p>
+              <p class="person-role">Head of Revenue Operations, Lumen Health</p>
+            </div>
+          </div>
+          <p class="testimonial-stat">46% lower inference spend</p>
+        </li>
+
+        <li class="card testimonial reveal">
+          <span class="quote-mark" aria-hidden="true">&ldquo;</span>
+          <blockquote class="testimonial-quote">
+            <p>
+              Security signed off in six weeks because observability was already there: every run traced, every
+              action logged. We now run sixty workflows in production across four business units.
+            </p>
+          </blockquote>
+          <div class="testimonial-person">
+            <span class="avatar avatar-c" aria-hidden="true">SA</span>
+            <div>
+              <p class="person-name">Sofia Almeida</p>
+              <p class="person-role">Director of Platform Engineering, Tidewater Financial</p>
+            </div>
+          </div>
+          <p class="testimonial-stat">60 workflows live</p>
+        </li>
+      </ul>
+
+      <p class="customers-note reveal">
+        <svg focusable="false" class="icon icon-star" aria-hidden="true"><use href="#i-star"></use></svg>
+        Rated 4.8 out of 5 across 300+ verified reviews. All customers, names and figures on this page are
+        fictional.
+      </p>
+    </div>
+  </section>
+
+  <!-- FAQ -->
+  <section class="section" id="faq" aria-labelledby="faq-title">
+    <div class="container faq-layout">
+      <div class="section-head section-head-left reveal">
+        <p class="eyebrow">FAQ</p>
+        <h2 class="section-title" id="faq-title">The questions buyers actually ask.</h2>
+        <p class="section-lead">
+          If yours isn't here, ask us directly below — a solutions engineer answers in one business day.
+        </p>
+        <a class="link-arrow" href="#contact">Ask a question
+          <svg focusable="false" class="icon" aria-hidden="true"><use href="#i-arrow"></use></svg>
+        </a>
+      </div>
+
+      <div class="faq-list reveal">
+        <div class="faq-item">
+          <h3 class="faq-question">
+            <button class="faq-trigger" type="button" id="faq-q-1" aria-expanded="false" aria-controls="faq-a-1">
+              <span>What kind of work can NexaFlow actually automate?</span>
+              <span class="faq-icon" aria-hidden="true"><svg focusable="false" aria-hidden="true" class="icon"><use href="#i-plus"></use></svg></span>
+            </button>
+          </h3>
+          <div class="faq-panel" id="faq-a-1" role="region" aria-labelledby="faq-q-1" hidden>
+            <p>
+              Multi-step operational processes that already have a defined outcome: invoice and purchase-order
+              matching, claims intake and triage, customer onboarding and KYC checks, refund and returns
+              decisions, supplier onboarding, support ticket routing and resolution drafts. The common thread is
+              work that has a clear "done", spans two or more systems, and today needs a person copying data
+              between them.
+            </p>
+          </div>
+        </div>
+
+        <div class="faq-item">
+          <h3 class="faq-question">
+            <button class="faq-trigger" type="button" id="faq-q-2" aria-expanded="false" aria-controls="faq-a-2">
+              <span>Do we need engineers to build an agent?</span>
+              <span class="faq-icon" aria-hidden="true"><svg focusable="false" aria-hidden="true" class="icon"><use href="#i-plus"></use></svg></span>
+            </button>
+          </h3>
+          <div class="faq-panel" id="faq-a-2" role="region" aria-labelledby="faq-q-2" hidden>
+            <p>
+              No. Operations analysts build and change workflows in Agent Studio without writing code, and most
+              teams launch their first workflow that way. Engineering usually gets involved for the parts that
+              deserve it: custom connectors, private model endpoints, network policy and the CI step that runs
+              your eval suite before a workflow is promoted.
+            </p>
+          </div>
+        </div>
+
+        <div class="faq-item">
+          <h3 class="faq-question">
+            <button class="faq-trigger" type="button" id="faq-q-3" aria-expanded="false" aria-controls="faq-a-3">
+              <span>Which models can we use — and can we bring our own?</span>
+              <span class="faq-icon" aria-hidden="true"><svg focusable="false" aria-hidden="true" class="icon"><use href="#i-plus"></use></svg></span>
+            </button>
+          </h3>
+          <div class="faq-panel" id="faq-a-3" role="region" aria-labelledby="faq-q-3" hidden>
+            <p>
+              Frontier hosted models, open-weight models on NexaFlow-managed GPUs, and your own fine-tunes or
+              endpoints behind your own cloud account. Model Router picks per step, and you can pin a model to a
+              step when compliance requires it. Your prompts and completions are never used to train a model.
+            </p>
+          </div>
+        </div>
+
+        <div class="faq-item">
+          <h3 class="faq-question">
+            <button class="faq-trigger" type="button" id="faq-q-4" aria-expanded="false" aria-controls="faq-a-4">
+              <span>What happens when an agent gets something wrong?</span>
+              <span class="faq-icon" aria-hidden="true"><svg focusable="false" aria-hidden="true" class="icon"><use href="#i-plus"></use></svg></span>
+            </button>
+          </h3>
+          <div class="faq-panel" id="faq-a-4" role="region" aria-labelledby="faq-q-4" hidden>
+            <p>
+              You choose which steps commit a change and which only prepare one. Approval gates pause the run and
+              ask a named person in Slack or the console; anything rejected is logged with the reason and the run
+              stops cleanly. Every side effect is an idempotent tool call, so a run can be replayed or rolled back
+              rather than half-applied.
+            </p>
+          </div>
+        </div>
+
+        <div class="faq-item">
+          <h3 class="faq-question">
+            <button class="faq-trigger" type="button" id="faq-q-5" aria-expanded="false" aria-controls="faq-a-5">
+              <span>How is usage billed — tokens, seats or runs?</span>
+              <span class="faq-icon" aria-hidden="true"><svg focusable="false" aria-hidden="true" class="icon"><use href="#i-plus"></use></svg></span>
+            </button>
+          </h3>
+          <div class="faq-panel" id="faq-a-5" role="region" aria-labelledby="faq-q-5" hidden>
+            <p>
+              By completed runs and included seats, not by token. You see model cost per run in the trace, so a
+              workflow that gets expensive is obvious before the invoice. Overage is billed per 1,000 runs at the
+              plan rate, and unused runs roll over for 30 days.
+            </p>
+          </div>
+        </div>
+
+        <div class="faq-item">
+          <h3 class="faq-question">
+            <button class="faq-trigger" type="button" id="faq-q-6" aria-expanded="false" aria-controls="faq-a-6">
+              <span>How do we try it without touching production data?</span>
+              <span class="faq-icon" aria-hidden="true"><svg focusable="false" aria-hidden="true" class="icon"><use href="#i-plus"></use></svg></span>
+            </button>
+          </h3>
+          <div class="faq-panel" id="faq-a-6" role="region" aria-labelledby="faq-q-6" hidden>
+            <p>
+              Every trial starts with a sandbox workspace: synthetic or masked data, connectors in read-only mode
+              and no credit card. When you are happy, promote the same workflow to production with real
+              credentials — the agent graph and eval suite carry across unchanged.
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Contact -->
+  <section class="section section-contact" id="contact" aria-labelledby="contact-title">
+    <div class="container contact-layout">
+      <div class="contact-copy reveal">
+        <p class="eyebrow">Talk to us</p>
+        <h2 class="section-title" id="contact-title">Tell us what you're trying to automate.</h2>
+        <p class="section-lead">
+          Share the workflow, the systems involved and roughly how many runs a month you expect. A solutions
+          engineer — not a bot — replies within one business day.
+        </p>
+
+        <ul class="contact-points">
+          <li>
+            <span class="point-icon"><svg focusable="false" class="icon" aria-hidden="true"><use href="#i-bolt"></use></svg></span>
+            <div>
+              <p class="point-title">A real answer, not a brochure</p>
+              <p class="point-text">We reply with a view on feasibility, the guardrails you'll need and what it would cost.</p>
+            </div>
+          </li>
+          <li>
+            <span class="point-icon"><svg focusable="false" class="icon" aria-hidden="true"><use href="#i-shield"></use></svg></span>
+            <div>
+              <p class="point-title">Security pack on request</p>
+              <p class="point-text">SOC 2 Type II report, DPA, sub-processor list and our AI usage policy.</p>
+            </div>
+          </li>
+          <li>
+            <span class="point-icon"><svg focusable="false" class="icon" aria-hidden="true"><use href="#i-lock"></use></svg></span>
+            <div>
+              <p class="point-title">What we do with this form</p>
+              <p class="point-text">Nothing. This demo site has no backend, so your details never leave the page.</p>
+            </div>
+          </li>
+        </ul>
+      </div>
+
+      <div class="contact-card reveal">
+        <form class="contact-form" id="contact-form" novalidate aria-describedby="form-note">
+          <div class="field" data-field="name">
+            <label class="field-label" for="name">Full name</label>
+            <input class="field-input" id="name" name="name" type="text" autocomplete="name" placeholder="Priya Raghunathan" aria-describedby="name-error">
+            <p class="field-error" id="name-error" role="alert" hidden>
+              <svg focusable="false" class="icon field-error-icon" aria-hidden="true"><use href="#i-alert"></use></svg>
+              <span data-error-text></span>
+            </p>
+          </div>
+
+          <div class="field" data-field="email">
+            <label class="field-label" for="email">Work email</label>
+            <input class="field-input" id="email" name="email" type="email" autocomplete="email" inputmode="email" placeholder="priya@northwind.example" aria-describedby="email-error">
+            <p class="field-error" id="email-error" role="alert" hidden>
+              <svg focusable="false" class="icon field-error-icon" aria-hidden="true"><use href="#i-alert"></use></svg>
+              <span data-error-text></span>
+            </p>
+          </div>
+
+          <div class="field" data-field="subject">
+            <label class="field-label" for="subject">Subject</label>
+            <input class="field-input" id="subject" name="subject" type="text" placeholder="Invoice matching for 120 people" aria-describedby="subject-error">
+            <p class="field-error" id="subject-error" role="alert" hidden>
+              <svg focusable="false" class="icon field-error-icon" aria-hidden="true"><use href="#i-alert"></use></svg>
+              <span data-error-text></span>
+            </p>
+          </div>
+
+          <div class="field" data-field="message">
+            <label class="field-label" for="message">Message</label>
+            <textarea class="field-input field-textarea" id="message" name="message" rows="5" placeholder="We match about 9,000 invoices a month across NetSuite and SAP, and month-end takes nine days. We'd like to keep a controller in the approval loop." aria-describedby="message-hint message-error"></textarea>
+            <p class="field-hint" id="message-hint"><span id="message-count">0</span> / 1200 characters · at least 20</p>
+            <p class="field-error" id="message-error" role="alert" hidden>
+              <svg focusable="false" class="icon field-error-icon" aria-hidden="true"><use href="#i-alert"></use></svg>
+              <span data-error-text></span>
+            </p>
+          </div>
+
+          <button class="btn btn-primary btn-block btn-lg" type="submit" id="form-submit">
+            Send message
+            <svg focusable="false" class="icon" aria-hidden="true"><use href="#i-arrow"></use></svg>
+          </button>
+          <p class="form-note" id="form-note">
+            Demo site: there is no backend, so nothing is sent or stored. Your message stays in this browser tab.
+          </p>
+          <p class="form-status" id="form-status" role="alert" hidden></p>
+        </form>
+
+        <div class="form-success" id="form-success" role="status" aria-live="polite" tabindex="-1" hidden>
+          <span class="success-icon" aria-hidden="true"><svg focusable="false" aria-hidden="true" class="icon"><use href="#i-check"></use></svg></span>
+          <h3 class="success-title" id="success-title">Thanks — your message is ready.</h3>
+          <p class="success-text" id="success-text">We'd normally reply within one business day.</p>
+          <p class="success-note">
+            Demo site, no backend: this confirmation is shown by the page itself and nothing was sent or stored
+            anywhere. In a deployed version this is where the message would reach the team.
+          </p>
+          <button class="btn btn-ghost" type="button" id="form-reset">Write another message</button>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <div class="container footer-inner">
+    <div class="footer-brand">
+      <a class="brand" href="#top" aria-label="NexaFlow AI — back to top">
+        <img class="brand-mark" src="assets/logo.svg" alt="" width="32" height="32">
+        <span class="brand-name">NexaFlow<span class="brand-accent">AI</span></span>
+      </a>
+      <p class="footer-tagline">Agentic workflows for operations teams that need the work finished, not demoed.</p>
+      <p class="footer-badges">
+        <span class="badge">SOC 2 Type II</span>
+        <span class="badge">ISO 27001</span>
+        <span class="badge">GDPR ready</span>
+      </p>
+    </div>
+
+    <nav class="footer-nav" aria-label="Footer">
+      <div class="footer-col">
+        <h2 class="footer-heading">Product</h2>
+        <ul>
+          <li><a href="#features">Features</a></li>
+          <li><a href="#how-it-works">How it works</a></li>
+          <li><a href="#pricing">Pricing</a></li>
+          <li><a href="#faq">FAQ</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h2 class="footer-heading">Company</h2>
+        <ul>
+          <li><a href="#customers">Customers</a></li>
+          <li><a href="#contact">Contact sales</a></li>
+          <li><a href="#contact">Book a demo</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h2 class="footer-heading">Get started</h2>
+        <ul>
+          <li><a href="#pricing">Start a trial</a></li>
+          <li><a href="#pricing">Compare plans</a></li>
+          <li><a href="#contact">Talk to us</a></li>
+        </ul>
+      </div>
+    </nav>
+  </div>
+
+  <div class="container footer-bottom">
+    <p>© 2026 NexaFlow AI. A fictional company, built as a design and engineering demo.</p>
+    <p>All names, logos and figures on this site are invented. No tracking, no third-party fonts.</p>
+  </div>
+</footer>
+</body>
+</html>
